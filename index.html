@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>番茄时钟</title>
+</head>
+
+<body>
+  <div>
+    <!-- 番茄图片 -->
+    <img class="tomatoImg" src="./images/tomato.png">
+  </div>
+  <!-- 倒计时 -->
+  <div id="startButton">开始</div>
+  <!-- 总时长 -->
+  <div class="tomatoNumCon">
+    <div class="tomatoNum">
+      <img class="tomatoIcon" src="./images/tomato.png">
+      <span class="tomatoCount"></span>
+      <div class="tooltip" data-tip="??"></div>
+    </div>
+
+  </div>
+
+</body>
+<script>
+  let timer = null;//保存定时器，方便清除
+  let timeLeft = 25 * 60; // 25分钟的秒数
+  let hover = false;//鼠标是否悬停在按钮上
+  let tomatoCount = localStorage.getItem('tomatoCount');
+  if (tomatoCount == null) tomatoCount = 0;
+  else tomatoCount = Number(tomatoCount);
+  const startBtn = document.getElementById('startButton');
+  const tomatoNum = document.querySelector('.tomatoCount');
+  const tooltip = document.querySelector('.tooltip');
+
+  tomatoNum.textContent = ` X ${tomatoCount}`;
+
+  //开始倒计时
+  startBtn.addEventListener('click', function () {
+    if (timer !== null) {
+      if (timeLeft < 0) saveTomatoCount(Math.floor((0 - timeLeft) / (25 * 60)));
+      initTimer();
+      return;
+    };
+    //startBtn.disabled = true;
+    timer = setInterval(function () {
+      timeLeft--;
+
+      if (timeLeft == 0) {
+        saveTomatoCount(1);
+        //startBtn.disabled = false;
+      }
+      if (!hover) startBtn.textContent = formatTime(timeLeft > 0 ? timeLeft : 0 - timeLeft);
+    }, 1000)
+  });
+  //停止计时
+  startBtn.addEventListener('mouseover', function () {
+    if (timer != null) startBtn.textContent = '停止';
+    hover = true;
+  })
+  startBtn.addEventListener('mouseout', function () {
+    if (timer != null) startBtn.textContent = formatTime(timeLeft > 0 ? timeLeft : 0 - timeLeft);
+    hover = false;
+  })
+
+  //初始化计时器
+  function initTimer() {
+    clearInterval(timer);
+    timer = null;
+    startBtn.textContent = '开始';
+    timeLeft = 25 * 60; // 重置时间
+  }
+  //格式化倒计时时间显示
+  function formatTime(seconds) {
+    const minutes = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${minutes}:${secs < 10 ? '0' : ''}${secs}`;
+  }
+  //修改番茄时钟数量
+  function saveTomatoCount(count) {
+    tomatoCount += count;
+    tomatoNum.textContent = ` X ${tomatoCount}`;
+    localStorage.setItem('tomatoCount', tomatoCount);
+  }
+  //显示具体专注分钟数
+  tooltip.addEventListener('mouseover', function () {
+    tooltip.setAttribute('data-tip', `${formatFocusTime(tomatoCount * 25)}`);
+  })
+  //格式化专注分时间
+  function formatFocusTime(minutes) {
+    const days = Math.floor(minutes / (60 * 24));
+    const hours = Math.floor((minutes % (60 * 24)) / 60);
+    const mins = minutes % 60;
+    if (minutes == 0) return '0分钟';
+    return `${days > 0 ? days + '天' : ''}${hours > 0 ? hours + '小时' : ''}${mins > 0 ? mins + '分钟' : ''}`;
+  }
+</script>
+<style>
+  body {
+    background-color: #f8f9ee;
+    display: block;
+    text-align: center;
+  }
+
+  .tomatoImg {
+    height: 400px;
+  }
+
+  .tomatoIcon {
+    height: 40px;
+  }
+
+  #startButton {
+    cursor: pointer;
+    width: 160px;
+    text-align: center;
+    height: 40px;
+    background-color: #5995df;
+    line-height: 40px;
+    border-radius: 4px;
+    margin: auto;
+  }
+
+  #startButton:hover {
+    background-color: #76a4dd;
+    color: #d3d6db
+  }
+
+
+  .tomatoNumCon {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+
+  }
+
+  .tomatoNum {
+    display: flex;
+    position: relative;
+    align-items: center;
+    cursor: pointer;
+  }
+
+  .tooltip {
+    position: absolute;
+    left: 0px;
+    width: 50px;
+    height: 40px;
+  }
+
+  .tooltip::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: 120%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #333;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    white-space: normal;
+    max-width: 80px;
+    min-width: 50px;
+  }
+
+  .tooltip:hover::after {
+    opacity: 1;
+  }
+</style>
+
+</html>
